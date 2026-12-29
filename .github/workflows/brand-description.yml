@@ -1,0 +1,49 @@
+name: AutoUnite public description check
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  brand-language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public sources, profiles, metadata and publishing templates
+        shell: python
+        run: |
+          import html, pathlib, re, subprocess, sys, unicodedata
+
+          def retired(text):
+              text = unicodedata.normalize("NFKC", html.unescape(text))
+              text = re.sub(r"[\u00ad\u200b-\u200d\ufeff]", "", text)
+              text = re.sub(r"<[^>\n]{1,100}>", "", text)
+              return re.search(r"\bai[\s\u2010-\u2015\u2212-]+powered\b", text, re.I)
+
+          for gap in ["-", " ", "\u2011", "\u2014", "&nbsp;", " - ", "\n"]:
+              assert retired("AutoUnite is Ai" + gap + "Powered")
+          assert not retired("Automotive intelligence. An electric vehicle powered by a battery.")
+
+          failed = False
+          for name in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"):
+              if not name or not re.search(r"\.(?:[cm]?[jt]sx?|mdx?|html?|txt|xml|json|ya?ml|hbs|ejs|mjml|csv|liquid)$", name, re.I):
+                  continue
+              if re.search(r"(^|/)(?:\.github|__tests__|tests?|fixtures|node_modules|vendor|coverage|archives?|evidence)/|\.(?:test|spec)\.|(?:^|/)package-lock\.json$", name):
+                  continue
+              path = pathlib.Path(name)
+              if path.is_symlink() or not path.is_file():
+                  continue
+              if name.startswith("scripts/") and re.search(r"(^|/)(?:verify|test|assert)[-_]", name):
+                  continue
+              if not (name.lower().endswith("readme.md") or name.startswith(("src/", "public/", "app/", "pages/", "components/", "templates/", "emails/", "routes/", "services/", "content/", "profile/", "scripts/", "views/", "lib/", "config/", "assets/"))):
+                  continue
+              text = path.read_text(encoding="utf-8", errors="replace")
+              if "powered" not in text.lower() and "&#" not in text and "<" not in text:
+                  continue
+              if retired(text):
+                  print("Retired wording found in", repr(name), "— use approved lifecycle copy.")
+                  failed = True
+          sys.exit(int(failed))
