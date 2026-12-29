@@ -2,7 +2,7 @@
 
 **The automotive operating system for the entire vehicle lifecycle.**
 
-AutoUnite is the automotive operating system for the entire vehicle lifecycle. It brings the automotive experience together so people can make better vehicle decisions and dealers can serve them better.
+AutoUnite is the automotive operating system for the entire vehicle lifecycle. It brings automotive intelligence, vehicle discovery, research, comparisons, financial planning, dealership inventory, and ownership together in one connected experience. From the first question through ownership and the next vehicle decision, AutoUnite helps people make informed decisions and dealerships better serve their customers.
 
 **One Automotive Universe. From the First Question to the Next Vehicle.**
 
